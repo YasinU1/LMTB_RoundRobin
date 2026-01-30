@@ -10,6 +10,44 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TagInput } from "@/components/TagInput";
 import { Loader2, Save } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const FOUNDER_STAGES = [
+  "Ideation stage",
+  "Developing your product",
+  "MVP complete",
+  "Revenue generating",
+  "Exited",
+  "None - I am an investor",
+  "None - other"
+];
+
+const INDUSTRIES = [
+  "AI/ML",
+  "B2B SaaS / Enterprise",
+  "BioTech",
+  "Climate Tech",
+  "Consumer",
+  "E-commerce",
+  "EdTech",
+  "Electronics",
+  "Energy",
+  "Fashion",
+  "Finance",
+  "FoodTech",
+  "Gaming",
+  "HR",
+  "Islamic Finance",
+  "Legal",
+  "Leisure and Lifestyle",
+  "Marketing",
+  "Materials Science",
+  "MedTech",
+  "PropTech / Real Estate",
+  "Social Impact / Non-profit",
+  "Sports",
+  "Web3"
+];
 
 export default function Profile() {
   const [, params] = useRoute("/profile/:id");
@@ -22,6 +60,7 @@ export default function Profile() {
   const [skills, setSkills] = useState<string[]>([]);
   const [isAvailable, setIsAvailable] = useState(true);
   const [email, setEmail] = useState("");
+  const [founderStage, setFounderStage] = useState("");
 
   useEffect(() => {
     if (user) {
@@ -29,6 +68,7 @@ export default function Profile() {
       setSkills(user.skills || []);
       setIsAvailable(user.isAvailable ?? true);
       setEmail(user.email || "");
+      setFounderStage(user.founderStage || "");
     }
   }, [user]);
 
@@ -39,7 +79,8 @@ export default function Profile() {
       email: email || undefined,
       interests,
       skills,
-      isAvailable
+      isAvailable,
+      founderStage
     });
   };
 
@@ -97,8 +138,45 @@ export default function Profile() {
             </div>
 
             <div className="space-y-2">
-              <Label>My Interests</Label>
-              <TagInput tags={interests} onChange={setInterests} />
+              <Label>Founder Stage</Label>
+              <Select value={founderStage} onValueChange={setFounderStage}>
+                <SelectTrigger className="rounded-xl border-2">
+                  <SelectValue placeholder="Select your stage" />
+                </SelectTrigger>
+                <SelectContent>
+                  {FOUNDER_STAGES.map(stage => (
+                    <SelectItem key={stage} value={stage}>{stage}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Industries of Interest</Label>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {INDUSTRIES.map((industry) => (
+                  <Button
+                    key={industry}
+                    variant={interests.includes(industry) ? "default" : "outline"}
+                    size="sm"
+                    className="rounded-full text-xs"
+                    onClick={() => {
+                      if (interests.includes(industry)) {
+                        setInterests(interests.filter(i => i !== industry));
+                      } else {
+                        setInterests([...interests, industry]);
+                      }
+                    }}
+                  >
+                    {industry}
+                  </Button>
+                ))}
+              </div>
+              <TagInput tags={interests.filter(i => !INDUSTRIES.includes(i))} onChange={(newTags) => {
+                const industryTags = interests.filter(i => INDUSTRIES.includes(i));
+                setInterests([...industryTags, ...newTags]);
+              }} />
+              <p className="text-xs text-muted-foreground mt-1">Select from presets or add your own.</p>
             </div>
 
             <div className="space-y-2">
