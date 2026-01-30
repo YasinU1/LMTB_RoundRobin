@@ -49,6 +49,23 @@ const INDUSTRIES = [
   "Web3"
 ];
 
+const SKILLS = [
+  "React",
+  "TypeScript",
+  "Node.js",
+  "Python",
+  "Rust",
+  "Go",
+  "Product Management",
+  "UX/UI Design",
+  "Digital Marketing",
+  "Sales",
+  "Legal/Compliance",
+  "Data Science",
+  "DevOps",
+  "Financial Modeling"
+];
+
 export default function Profile() {
   const [, params] = useRoute("/profile/:id");
   const id = params ? parseInt(params.id) : null;
@@ -181,7 +198,30 @@ export default function Profile() {
 
             <div className="space-y-2">
               <Label>My Skills</Label>
-              <TagInput tags={skills} onChange={setSkills} />
+              <div className="flex flex-wrap gap-2 mb-2">
+                {SKILLS.map((skill) => (
+                  <Button
+                    key={skill}
+                    variant={skills.includes(skill) ? "default" : "outline"}
+                    size="sm"
+                    className="rounded-full text-xs"
+                    onClick={() => {
+                      if (skills.includes(skill)) {
+                        setSkills(skills.filter(s => s !== skill));
+                      } else {
+                        setSkills([...skills, skill]);
+                      }
+                    }}
+                  >
+                    {skill}
+                  </Button>
+                ))}
+              </div>
+              <TagInput tags={skills.filter(s => !SKILLS.includes(s))} onChange={(newTags) => {
+                const skillTags = skills.filter(s => SKILLS.includes(s));
+                setSkills([...skillTags, ...newTags]);
+              }} />
+              <p className="text-xs text-muted-foreground mt-1">Select from presets or add your own.</p>
             </div>
 
             <div className="pt-4">
