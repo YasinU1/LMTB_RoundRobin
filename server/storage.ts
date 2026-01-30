@@ -15,6 +15,7 @@ export interface IStorage {
   updateUser(id: number, updates: UpdateUserRequest): Promise<User>;
   bulkCreateUsers(names: string[]): Promise<User[]>;
   searchUsers(query: string): Promise<User[]>;
+  deleteUser(id: number): Promise<void>;
 
   // Round operations
   createRound(status?: string): Promise<Round>;
@@ -70,6 +71,10 @@ export class DatabaseStorage implements IStorage {
     // Re-implementing with basic select for now.
     const allUsers = await this.getUsers();
     return allUsers.filter(u => u.name.toLowerCase().includes(query.toLowerCase()));
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
   }
 
   async createRound(status: string = "active"): Promise<Round> {

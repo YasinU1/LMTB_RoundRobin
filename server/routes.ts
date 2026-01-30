@@ -72,8 +72,13 @@ export async function registerRoutes(
   });
 
   app.delete(api.users.delete.path, async (req, res) => {
-    // MVP: No delete implemented in storage yet, but route exists.
-    res.status(501).json({ message: 'Not implemented' });
+    try {
+      const id = Number(req.params.id);
+      await storage.deleteUser(id);
+      res.status(204).end();
+    } catch (err) {
+      res.status(404).json({ message: 'User not found' });
+    }
   });
 
   // === Rounds & Pairing Logic ===
