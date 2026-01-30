@@ -170,13 +170,14 @@ export default function Profile() {
 
             <div className="space-y-2">
               <Label>Industries of Interest</Label>
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
                 {INDUSTRIES.map((industry) => (
-                  <Button
+                  <div 
                     key={industry}
-                    variant={interests.includes(industry) ? "default" : "outline"}
-                    size="sm"
-                    className="rounded-full text-xs"
+                    className={cn(
+                      "flex items-center space-x-2 rounded-lg border p-2 transition-colors cursor-pointer hover:bg-accent/50",
+                      interests.includes(industry) ? "border-primary bg-primary/5" : "border-border"
+                    )}
                     onClick={() => {
                       if (interests.includes(industry)) {
                         setInterests(interests.filter(i => i !== industry));
@@ -185,26 +186,34 @@ export default function Profile() {
                       }
                     }}
                   >
-                    {industry}
-                  </Button>
+                    <Checkbox 
+                      checked={interests.includes(industry)}
+                      onCheckedChange={() => {}} // Handled by div click
+                    />
+                    <span className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {industry}
+                    </span>
+                  </div>
                 ))}
               </div>
+              <Label className="text-xs text-muted-foreground">Other Interests</Label>
               <TagInput tags={interests.filter(i => !INDUSTRIES.includes(i))} onChange={(newTags) => {
                 const industryTags = interests.filter(i => INDUSTRIES.includes(i));
                 setInterests([...industryTags, ...newTags]);
               }} />
-              <p className="text-xs text-muted-foreground mt-1">Select from presets or add your own.</p>
+              <p className="text-xs text-muted-foreground mt-1">Check boxes above or add your own.</p>
             </div>
 
             <div className="space-y-2">
               <Label>My Skills</Label>
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
                 {SKILLS.map((skill) => (
-                  <Button
+                  <div 
                     key={skill}
-                    variant={skills.includes(skill) ? "default" : "outline"}
-                    size="sm"
-                    className="rounded-full text-xs"
+                    className={cn(
+                      "flex items-center space-x-2 rounded-lg border p-2 transition-colors cursor-pointer hover:bg-accent/50",
+                      skills.includes(skill) ? "border-primary bg-primary/5" : "border-border"
+                    )}
                     onClick={() => {
                       if (skills.includes(skill)) {
                         setSkills(skills.filter(s => s !== skill));
@@ -213,15 +222,22 @@ export default function Profile() {
                       }
                     }}
                   >
-                    {skill}
-                  </Button>
+                    <Checkbox 
+                      checked={skills.includes(skill)}
+                      onCheckedChange={() => {}} // Handled by div click
+                    />
+                    <span className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      {skill}
+                    </span>
+                  </div>
                 ))}
               </div>
+              <Label className="text-xs text-muted-foreground">Other Skills</Label>
               <TagInput tags={skills.filter(s => !SKILLS.includes(s))} onChange={(newTags) => {
                 const skillTags = skills.filter(s => SKILLS.includes(s));
                 setSkills([...skillTags, ...newTags]);
               }} />
-              <p className="text-xs text-muted-foreground mt-1">Select from presets or add your own.</p>
+              <p className="text-xs text-muted-foreground mt-1">Check boxes above or add your own.</p>
             </div>
 
             <div className="pt-4">

@@ -6,8 +6,54 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useCreateUser } from "@/hooks/use-users";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
 import { TagInput } from "@/components/TagInput";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+
+const INDUSTRIES = [
+  "AI/ML",
+  "B2B SaaS / Enterprise",
+  "BioTech",
+  "Climate Tech",
+  "Consumer",
+  "E-commerce",
+  "EdTech",
+  "Electronics",
+  "Energy",
+  "Fashion",
+  "Finance",
+  "FoodTech",
+  "Gaming",
+  "HR",
+  "Islamic Finance",
+  "Legal",
+  "Leisure and Lifestyle",
+  "Marketing",
+  "Materials Science",
+  "MedTech",
+  "PropTech / Real Estate",
+  "Social Impact / Non-profit",
+  "Sports",
+  "Web3"
+];
+
+const SKILLS = [
+  "React",
+  "TypeScript",
+  "Node.js",
+  "Python",
+  "Rust",
+  "Go",
+  "Product Management",
+  "UX/UI Design",
+  "Digital Marketing",
+  "Sales",
+  "Legal/Compliance",
+  "Data Science",
+  "DevOps",
+  "Financial Modeling"
+];
 
 export default function Join() {
   const [, setLocation] = useLocation();
@@ -35,6 +81,22 @@ export default function Join() {
     } catch (err) {
       // Toast handled in hook
     }
+  };
+
+  const toggleInterest = (interest: string) => {
+    setInterests(prev => 
+      prev.includes(interest) 
+        ? prev.filter(i => i !== interest) 
+        : [...prev, interest]
+    );
+  };
+
+  const toggleSkill = (skill: string) => {
+    setSkills(prev => 
+      prev.includes(skill) 
+        ? prev.filter(s => s !== skill) 
+        : [...prev, skill]
+    );
   };
 
   return (
@@ -75,22 +137,68 @@ export default function Join() {
 
               <div className="space-y-2">
                 <Label>Interests</Label>
-                <p className="text-xs text-muted-foreground mb-2">
+                <p className="text-xs text-muted-foreground mb-3">
                   What are you interested in discussing? Used for matching.
                 </p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3 max-h-48 overflow-y-auto p-1 border rounded-xl">
+                  {INDUSTRIES.map((industry) => (
+                    <div 
+                      key={industry}
+                      className={cn(
+                        "flex items-center space-x-2 rounded-lg border p-2 transition-colors cursor-pointer hover:bg-accent/50",
+                        interests.includes(industry) ? "border-primary bg-primary/5" : "border-border"
+                      )}
+                      onClick={() => toggleInterest(industry)}
+                    >
+                      <Checkbox 
+                        checked={interests.includes(industry)}
+                        onCheckedChange={() => {}} 
+                      />
+                      <span className="text-[10px] sm:text-xs font-medium leading-none">
+                        {industry}
+                      </span>
+                    </div>
+                  ))}
+                </div>
                 <TagInput 
-                  tags={interests} 
-                  onChange={setInterests} 
-                  placeholder="Add interest (e.g., Hiking, Crypto, AI)..."
+                  tags={interests.filter(i => !INDUSTRIES.includes(i))} 
+                  onChange={(newTags) => {
+                    const industryTags = interests.filter(i => INDUSTRIES.includes(i));
+                    setInterests([...industryTags, ...newTags]);
+                  }} 
+                  placeholder="Add other interest..."
                 />
               </div>
 
               <div className="space-y-2">
                 <Label>Skills</Label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3 max-h-48 overflow-y-auto p-1 border rounded-xl">
+                  {SKILLS.map((skill) => (
+                    <div 
+                      key={skill}
+                      className={cn(
+                        "flex items-center space-x-2 rounded-lg border p-2 transition-colors cursor-pointer hover:bg-accent/50",
+                        skills.includes(skill) ? "border-primary bg-primary/5" : "border-border"
+                      )}
+                      onClick={() => toggleSkill(skill)}
+                    >
+                      <Checkbox 
+                        checked={skills.includes(skill)}
+                        onCheckedChange={() => {}} 
+                      />
+                      <span className="text-[10px] sm:text-xs font-medium leading-none">
+                        {skill}
+                      </span>
+                    </div>
+                  ))}
+                </div>
                 <TagInput 
-                  tags={skills} 
-                  onChange={setSkills} 
-                  placeholder="Add skill (e.g., React, Design, Writing)..."
+                  tags={skills.filter(s => !SKILLS.includes(s))} 
+                  onChange={(newTags) => {
+                    const skillTags = skills.filter(s => SKILLS.includes(s));
+                    setSkills([...skillTags, ...newTags]);
+                  }} 
+                  placeholder="Add other skill..."
                 />
               </div>
 
