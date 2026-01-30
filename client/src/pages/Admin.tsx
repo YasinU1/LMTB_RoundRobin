@@ -14,7 +14,49 @@ import { Input } from "@/components/ui/input";
 import confetti from "canvas-confetti";
 
 export default function Admin() {
+  const [password, setPassword] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const { data: rounds, isLoading: isLoadingRounds } = useRoundsList();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === "6969") {
+      setIsAuthenticated(true);
+    } else {
+      alert("Incorrect password");
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <Layout>
+        <div className="flex flex-col items-center justify-center pt-20">
+          <Card className="w-full max-w-md border-2">
+            <CardHeader>
+              <CardTitle>Admin Access</CardTitle>
+              <CardDescription>Enter password to access admin dashboard.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleLogin} className="space-y-4">
+                <Input
+                  type="password"
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="rounded-xl border-2"
+                  autoFocus
+                />
+                <Button type="submit" className="w-full rounded-xl">
+                  Unlock
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </Layout>
+    );
+  }
+
   const [userSearch, setUserSearch] = useState("");
   const { data: users, isLoading: isLoadingUsers } = useUsers(userSearch);
   const deleteUser = useDeleteUser();
