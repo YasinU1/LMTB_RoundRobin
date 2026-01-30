@@ -10,7 +10,7 @@ export default function Home() {
       <div className="flex flex-col items-center justify-center pt-10 sm:pt-20 text-center">
         <div className="mb-8 inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary backdrop-blur-sm">
           <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
-          Round Robin Scheduling
+          LMTB RoundRobin Scheduling
         </div>
         
         <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl md:text-7xl">

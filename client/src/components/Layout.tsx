@@ -19,7 +19,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
               <Users className="h-5 w-5" />
             </div>
-            <span className="font-display text-lg font-bold tracking-tight">RoundRobin</span>
+            <span className="font-display text-lg font-bold tracking-tight">LMTB RoundRobin</span>
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
