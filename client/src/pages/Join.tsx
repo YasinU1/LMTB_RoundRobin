@@ -61,6 +61,7 @@ export default function Join() {
   
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [occupation, setOccupation] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
   const [skills, setSkills] = useState<string[]>([]);
 
@@ -72,6 +73,7 @@ export default function Join() {
       const newUser = await createUser.mutateAsync({
         name,
         email: email || undefined,
+        occupation: occupation || undefined,
         interests,
         skills,
         isAvailable: true,
@@ -131,6 +133,17 @@ export default function Join() {
                   placeholder="jane@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="rounded-xl border-2 focus-visible:ring-primary/20"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="occupation">Occupation / Job Title</Label>
+                <Input
+                  id="occupation"
+                  placeholder="e.g. Student, Software Engineer, Founder"
+                  value={occupation}
+                  onChange={(e) => setOccupation(e.target.value)}
                   className="rounded-xl border-2 focus-visible:ring-primary/20"
                 />
               </div>

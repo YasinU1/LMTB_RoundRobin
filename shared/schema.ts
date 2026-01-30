@@ -12,6 +12,7 @@ export const users = pgTable("users", {
   interests: text("interests").array().default([]), // Generic interests
   skills: text("skills").array().default([]), // Generic skills
   founderStage: text("founder_stage"), // Ideation, MVP, etc.
+  occupation: text("occupation"), // Student, Job title, etc.
   isAvailable: boolean("is_available").default(true), // For round robin participation
   isAdmin: boolean("is_admin").default(false),
   createdAt: timestamp("created_at").defaultNow(),

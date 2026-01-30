@@ -77,6 +77,7 @@ export default function Profile() {
   const [skills, setSkills] = useState<string[]>([]);
   const [isAvailable, setIsAvailable] = useState(true);
   const [email, setEmail] = useState("");
+  const [occupation, setOccupation] = useState("");
   const [founderStage, setFounderStage] = useState("");
 
   useEffect(() => {
@@ -85,6 +86,7 @@ export default function Profile() {
       setSkills(user.skills || []);
       setIsAvailable(user.isAvailable ?? true);
       setEmail(user.email || "");
+      setOccupation(user.occupation || "");
       setFounderStage(user.founderStage || "");
     }
   }, [user]);
@@ -94,6 +96,7 @@ export default function Profile() {
     await updateUser.mutateAsync({
       id,
       email: email || undefined,
+      occupation: occupation || undefined,
       interests,
       skills,
       isAvailable,
@@ -151,6 +154,16 @@ export default function Profile() {
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
                 className="rounded-xl border-2"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Occupation / Job Title</Label>
+              <Input 
+                value={occupation} 
+                onChange={(e) => setOccupation(e.target.value)} 
+                className="rounded-xl border-2"
+                placeholder="e.g. Student, Software Engineer, Founder"
               />
             </div>
 
