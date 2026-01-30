@@ -17,6 +17,13 @@ export default function Admin() {
   const [password, setPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const { data: rounds, isLoading: isLoadingRounds } = useRoundsList();
+  const [userSearch, setUserSearch] = useState("");
+  const { data: users, isLoading: isLoadingUsers } = useUsers(userSearch);
+  const deleteUser = useDeleteUser();
+  const generateRound = useGenerateRound();
+  const bulkImport = useBulkImportUsers();
+  
+  const [importText, setImportText] = useState("");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,13 +64,6 @@ export default function Admin() {
     );
   }
 
-  const [userSearch, setUserSearch] = useState("");
-  const { data: users, isLoading: isLoadingUsers } = useUsers(userSearch);
-  const deleteUser = useDeleteUser();
-  const generateRound = useGenerateRound();
-  const bulkImport = useBulkImportUsers();
-  
-  const [importText, setImportText] = useState("");
 
   const handleImport = async () => {
     if (!importText.trim()) return;
