@@ -11,6 +11,8 @@ import { TagInput } from "@/components/TagInput";
 import { Loader2, Save } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 
 const FOUNDER_STAGES = [
   "Ideation stage",
