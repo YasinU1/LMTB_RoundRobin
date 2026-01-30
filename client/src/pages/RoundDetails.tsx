@@ -4,12 +4,47 @@ import { useRoundPairings } from "@/hooks/use-rounds";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Copy, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function RoundDetails() {
   const [, params] = useRoute("/rounds/:id");
   const id = params ? parseInt(params.id) : null;
   const { data: pairings, isLoading } = useRoundPairings(id);
+  const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
+
+  const copyToClipboard = async () => {
+    if (!pairings) return;
+
+    const text = pairings.map((p, i) => {
+      const matchText = p.matchedOn && p.matchedOn.length > 0 
+        ? ` (Matched on: ${p.matchedOn.join(", ")})` 
+        : "";
+      return `${i + 1}. *${p.user1.name}* & *${p.user2.name}*${matchText}`;
+    }).join("\n");
+
+    const header = `*Round #${id} Pairings*\n\n`;
+    const fullText = header + text;
+
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setCopied(true);
+      toast({
+        title: "Copied!",
+        description: "Pairings copied to clipboard in WhatsApp format.",
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to copy to clipboard.",
+      });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -26,11 +61,22 @@ export default function RoundDetails() {
   return (
     <Layout>
       <div className="space-y-6 pb-12">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <h1 className="text-3xl font-bold">Round #{id} Pairings</h1>
-          <Badge variant="outline" className="text-base px-3 py-1">
-            {pairings?.length} Matches
-          </Badge>
+          <div className="flex items-center gap-3">
+            <Button 
+              onClick={copyToClipboard}
+              variant="outline"
+              className="gap-2"
+              data-testid="button-copy-pairings"
+            >
+              {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : "Copy for WhatsApp"}
+            </Button>
+            <Badge variant="outline" className="text-base px-3 py-1">
+              {pairings?.length} Matches
+            </Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
