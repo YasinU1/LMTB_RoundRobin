@@ -2,18 +2,22 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Layout } from "@/components/Layout";
 import { useRounds, useGenerateRound, useRounds as useRoundsList } from "@/hooks/use-rounds";
-import { useBulkImportUsers } from "@/hooks/use-users";
+import { useBulkImportUsers, useUsers, useDeleteUser } from "@/hooks/use-users";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Upload, PlayCircle, Users, ChevronRight } from "lucide-react";
+import { Loader2, Upload, PlayCircle, Users, ChevronRight, Trash2, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import confetti from "canvas-confetti";
 
 export default function Admin() {
   const { data: rounds, isLoading: isLoadingRounds } = useRoundsList();
+  const [userSearch, setUserSearch] = useState("");
+  const { data: users, isLoading: isLoadingUsers } = useUsers(userSearch);
+  const deleteUser = useDeleteUser();
   const generateRound = useGenerateRound();
   const bulkImport = useBulkImportUsers();
   
@@ -33,6 +37,12 @@ export default function Admin() {
       spread: 70,
       origin: { y: 0.6 }
     });
+  };
+
+  const handleDeleteUser = async (id: number) => {
+    if (window.confirm("Are you sure you want to remove this user?")) {
+      await deleteUser.mutateAsync(id);
+    }
   };
 
   return (
@@ -152,6 +162,82 @@ export default function Admin() {
                 >
                   {bulkImport.isPending ? "Importing..." : "Import Users"}
                 </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Manage Users</CardTitle>
+                <CardDescription>View and remove users from the list.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input 
+                    placeholder="Search users..." 
+                    className="pl-10"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                  />
+                </div>
+
+                <div className="border rounded-xl overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Interests</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {isLoadingUsers ? (
+                        <TableRow>
+                          <TableCell colSpan={3} className="text-center py-8">
+                            <Loader2 className="h-6 w-6 animate-spin mx-auto" />
+                          </TableCell>
+                        </TableRow>
+                      ) : users?.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
+                            No users found.
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        users?.map((user) => (
+                          <TableRow key={user.id}>
+                            <TableCell className="font-medium">{user.name}</TableCell>
+                            <TableCell>
+                              <div className="flex flex-wrap gap-1">
+                                {user.interests?.slice(0, 3).map((i) => (
+                                  <Badge key={i} variant="outline" className="text-[10px] px-1.5">
+                                    {i}
+                                  </Badge>
+                                ))}
+                                {(user.interests?.length ?? 0) > 3 && (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    +{(user.interests?.length ?? 0) - 3}
+                                  </span>
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                onClick={() => handleDeleteUser(user.id)}
+                                disabled={deleteUser.isPending}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
